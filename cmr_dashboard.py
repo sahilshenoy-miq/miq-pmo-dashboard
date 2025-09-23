@@ -83,45 +83,59 @@ st.markdown("""
         overflow: hidden;
         border-radius: 12px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 20px;
+        padding: 16px 20px;
         margin: 20px 0;
-    }
-    .carousel-container {
-        display: flex;
-        transition: transform 0.5s ease-in-out;
-        width: 600%; /* 6 cards * 100% */
-    }
-    .carousel-slide {
-        min-width: 16.66%; /* 100% / 6 cards */
-        padding: 0 10px;
-        box-sizing: border-box;
     }
     .carousel-card {
         background: rgba(255, 255, 255, 0.95);
         border-radius: 12px;
-        padding: 24px;
-        text-align: center;
+        padding: 20px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.2);
-        height: 120px;
+        min-height: 160px;
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: center;
     }
-    .carousel-card h3 {
-        margin: 0 0 8px 0;
-        font-size: 14px;
-        color: #6b7280 !important;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+    .kpi-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        max-width: 400px;
     }
-    .carousel-card .value {
-        margin: 0;
+    .kpi-icon {
         font-size: 32px;
+        line-height: 1;
+        width: 40px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .kpi-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        flex-grow: 1;
+    }
+    .kpi-label {
+        color: #475569 !important;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1.1;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        margin: 0;
+    }
+    .kpi-value {
+        color: #0f172a !important;
         font-weight: 800;
-        color: #111827 !important;
+        font-size: clamp(28px, 5vw, 42px);
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        margin: 0;
         text-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .carousel-navigation {
@@ -428,14 +442,16 @@ def main():
     # Display current KPI card
     current_kpi = kpi_data[st.session_state.carousel_index]
     
-    # Create the carousel card
+    # Create the carousel card with proper alignment
     carousel_html = f"""
     <div class="kpi-carousel">
         <div class="carousel-card">
-            <div style="text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 10px;">{current_kpi['icon']}</div>
-                <h3 style="color: #6b7280; font-size: 16px; margin: 0 0 12px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">{current_kpi['label']}</h3>
-                <p class="value" style="color: #000000; font-size: 3rem; font-weight: 800; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">{current_kpi['value']}</p>
+            <div class="kpi-content">
+                <div class="kpi-icon">{current_kpi['icon']}</div>
+                <div class="kpi-text">
+                    <div class="kpi-label">{current_kpi['label']}</div>
+                    <div class="kpi-value">{current_kpi['value']}</div>
+                </div>
             </div>
         </div>
     </div>
@@ -444,14 +460,14 @@ def main():
     st.markdown(carousel_html, unsafe_allow_html=True)
     
     # Navigation and indicators
-    nav_col1, nav_col2, nav_col3, nav_col4, nav_col5 = st.columns([1, 1, 2, 1, 1])
+    nav_col1, nav_col2, nav_col3 = st.columns([1, 6, 1])
     
     with nav_col1:
         if st.button("⬅️ Previous", key="prev_kpi", use_container_width=True):
             st.session_state.carousel_index = (st.session_state.carousel_index - 1) % len(kpi_data)
             st.rerun()
     
-    with nav_col3:
+    with nav_col2:
         # Show current position and clickable indicators
         indicator_cols = st.columns(len(kpi_data))
         for i, col in enumerate(indicator_cols):
@@ -462,7 +478,7 @@ def main():
                     st.session_state.carousel_index = i
                     st.rerun()
     
-    with nav_col5:
+    with nav_col3:
         if st.button("Next ➡️", key="next_kpi", use_container_width=True):
             st.session_state.carousel_index = (st.session_state.carousel_index + 1) % len(kpi_data)
             st.rerun()

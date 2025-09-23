@@ -30,6 +30,37 @@ st.markdown("""
         padding: 16px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
+    .stMetric > div {
+        color: #1f2937 !important;
+    }
+    .stMetric label {
+        color: #374151 !important;
+        font-weight: 600 !important;
+    }
+    .stMetric .metric-value {
+        color: #111827 !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="metric-container"] {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+    [data-testid="metric-container"] > div {
+        color: #1e293b !important;
+    }
+    [data-testid="metric-container"] label {
+        color: #475569 !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+    }
+    [data-testid="metric-container"] [data-testid="metric-value"] {
+        color: #0f172a !important;
+        font-size: 1.875rem !important;
+        font-weight: 700 !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -73,7 +104,11 @@ def generate_sample_data():
             'duration': duration
         })
     
-    return pd.DataFrame(data)
+    df = pd.DataFrame(data)
+    # Ensure datetime columns are properly typed
+    df['created_date'] = pd.to_datetime(df['created_date'])
+    df['closed_date'] = pd.to_datetime(df['closed_date'])
+    return df
 
 def calculate_metrics(df):
     """Calculate key metrics from the dataframe"""
@@ -256,12 +291,13 @@ def main():
     else:
         filtered_df = df
     
-    if selected_owners and selected_types and selected_statuses:
-        filtered_df = filtered_df[
-            (filtered_df['owner'].isin(selected_owners)) &
-            (filtered_df['change_type'].isin(selected_types)) &
-            (filtered_df['status'].isin(selected_statuses))
-        ].copy()
+    # Apply individual filters
+    if selected_owners:
+        filtered_df = filtered_df[filtered_df['owner'].isin(selected_owners)]
+    if selected_types:
+        filtered_df = filtered_df[filtered_df['change_type'].isin(selected_types)]
+    if selected_statuses:
+        filtered_df = filtered_df[filtered_df['status'].isin(selected_statuses)]
     
     # Calculate metrics
     metrics = calculate_metrics(filtered_df)
@@ -269,7 +305,7 @@ def main():
     # Display KPI cards
     st.subheader("📈 Key Performance Indicators")
     
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3, col4, col5, col6 = st.columns(6)
     
     with col1:
         st.metric(
@@ -295,6 +331,22 @@ def main():
         )
     
     with col4:
+        closed_count = metrics['status_counts'].get('Closed', 0)
+        st.metric(
+            label="Closed",
+            value=f"{closed_count:,}",
+            delta=None
+        )
+    
+    with col5:
+        rejected_count = metrics['status_counts'].get('Rejected', 0)
+        st.metric(
+            label="Rejected",
+            value=f"{rejected_count:,}",
+            delta=None
+        )
+    
+    with col6:
         st.metric(
             label="Avg Resolution Time",
             value=f"{metrics['avg_resolution_days']:.1f} days",
@@ -311,15 +363,15 @@ def main():
     
     with chart_col1:
         status_chart = create_status_bar_chart(filtered_df)
-        st.plotly_chart(status_chart, use_container_width=True)
+        st.plotly_chart(status_chart, width='stretch')
     
     with chart_col2:
         pie_chart = create_change_type_pie_chart(filtered_df)
-        st.plotly_chart(pie_chart, use_container_width=True)
+        st.plotly_chart(pie_chart, width='stretch')
     
     # Second row - trend chart
     trend_chart = create_trend_chart(filtered_df)
-    st.plotly_chart(trend_chart, use_container_width=True)
+    st.plotly_chart(trend_chart, width='stretch')
     
     # Additional metrics section
     st.markdown("---")
@@ -333,7 +385,7 @@ def main():
             'Owner': metrics['owner_counts'].index,
             'Count': metrics['owner_counts'].values
         })
-        st.dataframe(owner_df, use_container_width=True)
+        st.dataframe(owner_df, width='stretch')
     
     with detail_col2:
         st.write("**Status Distribution:**")
@@ -342,7 +394,7 @@ def main():
             'Count': metrics['status_counts'].values,
             'Percentage': (metrics['status_counts'].values / metrics['total_cmrs'] * 100).round(1)
         })
-        st.dataframe(status_df, use_container_width=True)
+        st.dataframe(status_df, width='stretch')
     
     # Data table section
     st.markdown("---")
@@ -360,7 +412,7 @@ def main():
     
     st.dataframe(
         display_df,
-        use_container_width=True,
+        width='stretch',
         column_config={
             'id': 'CMR ID',
             'status': 'Status',

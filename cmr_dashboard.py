@@ -417,58 +417,58 @@ def main():
     
     # Prepare KPI data
     kpi_data = [
-        {"label": "Total CMRs", "value": f"{metrics['total_cmrs']:,}"},
-        {"label": "Approved", "value": f"{metrics['status_counts'].get('Approved', 0):,}"},
-        {"label": "Pending", "value": f"{metrics['status_counts'].get('Pending', 0):,}"},
-        {"label": "Closed", "value": f"{metrics['status_counts'].get('Closed', 0):,}"},
-        {"label": "Rejected", "value": f"{metrics['status_counts'].get('Rejected', 0):,}"},
-        {"label": "Avg Resolution Time", "value": f"{metrics['avg_resolution_days']:.1f} days"}
+        {"label": "Total CMRs", "value": f"{metrics['total_cmrs']:,}", "icon": "📊"},
+        {"label": "Approved", "value": f"{metrics['status_counts'].get('Approved', 0):,}", "icon": "✅"},
+        {"label": "Pending", "value": f"{metrics['status_counts'].get('Pending', 0):,}", "icon": "⏳"},
+        {"label": "Closed", "value": f"{metrics['status_counts'].get('Closed', 0):,}", "icon": "🔒"},
+        {"label": "Rejected", "value": f"{metrics['status_counts'].get('Rejected', 0):,}", "icon": "❌"},
+        {"label": "Avg Resolution Time", "value": f"{metrics['avg_resolution_days']:.1f} days", "icon": "⏱️"}
     ]
     
-    # Create carousel HTML
+    # Display current KPI card
+    current_kpi = kpi_data[st.session_state.carousel_index]
+    
+    # Create the carousel card
     carousel_html = f"""
     <div class="kpi-carousel">
-        <div class="carousel-container" style="transform: translateX(-{st.session_state.carousel_index * 16.66}%)">
-    """
-    
-    for kpi in kpi_data:
-        carousel_html += f"""
-            <div class="carousel-slide">
-                <div class="carousel-card">
-                    <h3>{kpi['label']}</h3>
-                    <p class="value">{kpi['value']}</p>
-                </div>
+        <div class="carousel-card">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">{current_kpi['icon']}</div>
+                <h3 style="color: #6b7280; font-size: 16px; margin: 0 0 12px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">{current_kpi['label']}</h3>
+                <p class="value" style="color: #000000; font-size: 3rem; font-weight: 800; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">{current_kpi['value']}</p>
             </div>
-        """
-    
-    carousel_html += """
         </div>
     </div>
     """
     
     st.markdown(carousel_html, unsafe_allow_html=True)
     
-    # Navigation controls
+    # Navigation and indicators
     nav_col1, nav_col2, nav_col3, nav_col4, nav_col5 = st.columns([1, 1, 2, 1, 1])
     
     with nav_col1:
-        if st.button("◀", key="prev_kpi"):
+        if st.button("⬅️ Previous", key="prev_kpi", use_container_width=True):
             st.session_state.carousel_index = (st.session_state.carousel_index - 1) % len(kpi_data)
             st.rerun()
     
     with nav_col3:
-        # Indicators
-        indicators_html = '<div class="carousel-indicators">'
-        for i in range(len(kpi_data)):
-            active_class = "active" if i == st.session_state.carousel_index else ""
-            indicators_html += f'<div class="indicator {active_class}"></div>'
-        indicators_html += '</div>'
-        st.markdown(indicators_html, unsafe_allow_html=True)
+        # Show current position and clickable indicators
+        indicator_cols = st.columns(len(kpi_data))
+        for i, col in enumerate(indicator_cols):
+            with col:
+                if st.button(f"{i+1}", key=f"indicator_{i}", 
+                           type="primary" if i == st.session_state.carousel_index else "secondary",
+                           use_container_width=True):
+                    st.session_state.carousel_index = i
+                    st.rerun()
     
     with nav_col5:
-        if st.button("▶", key="next_kpi"):
+        if st.button("Next ➡️", key="next_kpi", use_container_width=True):
             st.session_state.carousel_index = (st.session_state.carousel_index + 1) % len(kpi_data)
             st.rerun()
+    
+    # Show current position
+    st.markdown(f"<div style='text-align: center; margin-top: 10px; color: #6b7280;'>KPI {st.session_state.carousel_index + 1} of {len(kpi_data)}: {current_kpi['label']}</div>", unsafe_allow_html=True)
     
     st.markdown("---")
     

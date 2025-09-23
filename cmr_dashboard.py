@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for professional styling
+# Custom CSS for professional styling with carousel
 st.markdown("""
     <style>
     .metric-card {
@@ -60,6 +60,112 @@ st.markdown("""
         color: #0f172a !important;
         font-size: 1.875rem !important;
         font-weight: 700 !important;
+    }
+    
+    /* Enhanced visibility for all metric text */
+    .stMetric * {
+        color: #111827 !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #000000 !important;
+        font-weight: 800 !important;
+        text-shadow: 0 0 1px rgba(0,0,0,0.5);
+    }
+    [data-testid="stMetricLabel"] {
+        color: #374151 !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Carousel Styles */
+    .kpi-carousel {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        margin: 20px 0;
+    }
+    .carousel-container {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+        width: 600%; /* 6 cards * 100% */
+    }
+    .carousel-slide {
+        min-width: 16.66%; /* 100% / 6 cards */
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+    .carousel-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .carousel-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        color: #6b7280 !important;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .carousel-card .value {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
+        color: #111827 !important;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .carousel-navigation {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 15px;
+        gap: 15px;
+    }
+    .nav-button {
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #374151;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+    .nav-button:hover {
+        background: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .carousel-indicators {
+        display: flex;
+        gap: 8px;
+    }
+    .indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .indicator.active {
+        background: white;
+        transform: scale(1.2);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -302,56 +408,67 @@ def main():
     # Calculate metrics
     metrics = calculate_metrics(filtered_df)
     
-    # Display KPI cards
+    # Display KPI carousel
     st.subheader("📈 Key Performance Indicators")
     
-    col1, col2, col3, col4, col5, col6 = st.columns(6)
+    # Initialize session state for carousel
+    if 'carousel_index' not in st.session_state:
+        st.session_state.carousel_index = 0
     
-    with col1:
-        st.metric(
-            label="Total CMRs",
-            value=f"{metrics['total_cmrs']:,}",
-            delta=None
-        )
+    # Prepare KPI data
+    kpi_data = [
+        {"label": "Total CMRs", "value": f"{metrics['total_cmrs']:,}"},
+        {"label": "Approved", "value": f"{metrics['status_counts'].get('Approved', 0):,}"},
+        {"label": "Pending", "value": f"{metrics['status_counts'].get('Pending', 0):,}"},
+        {"label": "Closed", "value": f"{metrics['status_counts'].get('Closed', 0):,}"},
+        {"label": "Rejected", "value": f"{metrics['status_counts'].get('Rejected', 0):,}"},
+        {"label": "Avg Resolution Time", "value": f"{metrics['avg_resolution_days']:.1f} days"}
+    ]
     
-    with col2:
-        approved_count = metrics['status_counts'].get('Approved', 0)
-        st.metric(
-            label="Approved",
-            value=f"{approved_count:,}",
-            delta=None
-        )
+    # Create carousel HTML
+    carousel_html = f"""
+    <div class="kpi-carousel">
+        <div class="carousel-container" style="transform: translateX(-{st.session_state.carousel_index * 16.66}%)">
+    """
     
-    with col3:
-        pending_count = metrics['status_counts'].get('Pending', 0)
-        st.metric(
-            label="Pending",
-            value=f"{pending_count:,}",
-            delta=None
-        )
+    for kpi in kpi_data:
+        carousel_html += f"""
+            <div class="carousel-slide">
+                <div class="carousel-card">
+                    <h3>{kpi['label']}</h3>
+                    <p class="value">{kpi['value']}</p>
+                </div>
+            </div>
+        """
     
-    with col4:
-        closed_count = metrics['status_counts'].get('Closed', 0)
-        st.metric(
-            label="Closed",
-            value=f"{closed_count:,}",
-            delta=None
-        )
+    carousel_html += """
+        </div>
+    </div>
+    """
     
-    with col5:
-        rejected_count = metrics['status_counts'].get('Rejected', 0)
-        st.metric(
-            label="Rejected",
-            value=f"{rejected_count:,}",
-            delta=None
-        )
+    st.markdown(carousel_html, unsafe_allow_html=True)
     
-    with col6:
-        st.metric(
-            label="Avg Resolution Time",
-            value=f"{metrics['avg_resolution_days']:.1f} days",
-            delta=None
-        )
+    # Navigation controls
+    nav_col1, nav_col2, nav_col3, nav_col4, nav_col5 = st.columns([1, 1, 2, 1, 1])
+    
+    with nav_col1:
+        if st.button("◀", key="prev_kpi"):
+            st.session_state.carousel_index = (st.session_state.carousel_index - 1) % len(kpi_data)
+            st.rerun()
+    
+    with nav_col3:
+        # Indicators
+        indicators_html = '<div class="carousel-indicators">'
+        for i in range(len(kpi_data)):
+            active_class = "active" if i == st.session_state.carousel_index else ""
+            indicators_html += f'<div class="indicator {active_class}"></div>'
+        indicators_html += '</div>'
+        st.markdown(indicators_html, unsafe_allow_html=True)
+    
+    with nav_col5:
+        if st.button("▶", key="next_kpi"):
+            st.session_state.carousel_index = (st.session_state.carousel_index + 1) % len(kpi_data)
+            st.rerun()
     
     st.markdown("---")
     

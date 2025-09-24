@@ -28,24 +28,24 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CMR Dashboard"
+args = "Workbox PMO Dashboard"
 
 [[workflows.workflow]]
-name = "CMR Dashboard"
+name = "Workbox PMO Dashboard"
 author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "streamlit run cmr_dashboard.py --server.port=5000 --server.address=0.0.0.0"
-waitForPort = 5000
 
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "streamlit run workbox_pmo_dashboard.py --server.port=5000 --server.address=0.0.0.0"
+waitForPort = 5000
 
 [[ports]]
 localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 41821
+localPort = 44063
 externalPort = 3000

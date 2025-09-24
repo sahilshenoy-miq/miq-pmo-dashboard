@@ -1,0 +1,154 @@
+The application will have a main title, "Workbox PMO Dashboard", and will be organized into three distinct tabs:
+
+Product Delivery Performance
+
+Team Performance Dashboard
+
+Cycle Time
+
+Tab 1: Product Delivery Performance
+Layout:
+
+A main header: "Product Delivery Performance".
+
+A row of filters at the top of the page.
+
+A row with two "Download Data" buttons.
+
+Below the buttons, two columns containing one chart each.
+
+Filters:
+
+Capabilityname: A st.selectbox with options like 'ATV', 'Management Ops', etc.
+
+Sub Capability Name: A st.selectbox with options including 'All'.
+
+Created Date: A st.date_input for a date range.
+
+Closed Date: A st.date_input for a date range.
+
+Buttons:
+
+st.button("Download Epic Data")
+
+st.button("Download Cycletime Data")
+
+Charts:
+
+Left Chart: "ATV-Postcampaign (R) / ATV-Precampaign" (Horizontal Bar Chart)
+
+Use plotly.graph_objects.Bar with orientation='h'.
+
+Y-axis Categories: 'Bug', 'Story', 'Spike Story', 'Epic'.
+
+X-axis: Volume/Count.
+
+Generate two sets of bars (one for Postcampaign, one for Precampaign) for each category.
+
+Colors: Use distinct colors for each category (e.g., Bug: blue, Story: purple, Spike Story: yellow, Epic: teal).
+
+Right Chart: "Cycle Time in Days" (Line Chart)
+
+Use plotly.express.line.
+
+X-axis: A sequence of dates or sprint numbers.
+
+Y-axis: "Cycle Time in Days".
+
+Plot a fluctuating line with labeled data points. Use values like [2.92, 2.53, 1.50, 8.13, 3.37, 1.27].
+
+Add a text annotation pointing to the peak value (8.13) with the label "Bug".
+
+Tab 2: Team Performance Dashboard
+Layout:
+
+A main header: "Team Performance Dashboard".
+
+A row of filters at the top.
+
+A grid of KPI cards (use 2 or 3 columns). Each card should be in an st.container with a visible border.
+
+Filters:
+
+Capability: A st.selectbox.
+
+Start Date: A st.date_input.
+
+End Date: A st.date_input.
+
+KPI Card Grid:
+
+Create at least 6 cards for different teams/capabilities: 'ATV', 'Management Ops', 'Data Management', 'Insight & Reporting', 'PreCampaign', 'Optimization'.
+
+Inside each card, display the following metrics using st.metric or styled markdown. Generate realistic random numbers for each:
+
+# Story Point Delivered: (e.g., 1,890)
+
+# of Sprints: (e.g., 26)
+
+Velocity (Min - Max): (e.g., 73 - 135)
+
+Avg # of people contributed: (e.g., 21)
+
+Tab 3: Cycle Time
+Layout:
+
+A main header: "Cycle Time".
+
+A row of filters at the top.
+
+A button to download data.
+
+An overview table.
+
+Below the table, two columns, each containing a vertical bar chart.
+
+Filters:
+
+Capability: An st.multiselect box.
+
+Issue Type: A st.selectbox.
+
+Priority: A st.selectbox.
+
+Start Date: A st.date_input.
+
+End Date: A st.date_input.
+
+Button:
+
+st.button("Download Cycletime data")
+
+Visualizations:
+
+Overview Table:
+
+Use st.dataframe to display a pandas DataFrame.
+
+Title: "Avg. CycleTime (Days)".
+
+Columns: Team names ('ATV', 'Management Ops', 'Data Management', 'I&R', 'PreCampaign', 'Optimization').
+
+Index (Rows): Issue Type ('Bug', 'Spike Story', 'Story').
+
+Populate the table with generated floating-point numbers representing average days.
+
+Bottom Left Chart: "Cycle Time in Days (Accepted)" (Vertical Bar Chart)
+
+Use plotly.express.bar.
+
+X-axis: Project/Team names like 'Projectrame', 'ATV-Postcampaign(R)', 'I&R Central'.
+
+Y-axis: Days.
+
+Display the numerical value on top of each bar.
+
+Bottom Right Chart: "Time Taken to Production" (Vertical Bar Chart)
+
+Use plotly.express.bar.
+
+X-axis: Use the same project/team names as the chart on the left.
+
+Y-axis: Days.
+
+Display the numerical value on top of each bar.
